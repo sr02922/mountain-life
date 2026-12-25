@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skardu Bazaar</title>
+<meta name="description" content="A 3D open-world walk through a stylised Skardu main bazaar at Hussaini Chowk in Gilgit-Baltistan, Pakistan. You steer a third-person character past shops, people and traffic, change his outfit, play emotes, drive a jeep, change the time of day, climb to Kharpocho Fort and take sprung 4x4s, vans and tractors over rough mountain roads to a lake. A browser game with a loading poster, a round mini-map and Urdu and English shop signs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@700&family=Oswald:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff8ea;--deep:#14202a;--sun:#ffb347;--red:#c8372b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#d98a55;color:var(--ink);font:500 16px/1.45 Oswald,"Arial Narrow",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view of the bazaar"></canvas>
+<style>
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(#e7a56a,#c9663f 55%,#3a2430);transition:background .8s}
+.ready #intro{background:linear-gradient(90deg,rgba(20,24,32,.72),rgba(20,24,32,.15) 60%,transparent),linear-gradient(transparent 50%,rgba(20,24,32,.6))}
+.play #intro{display:none}
+#ur{font:700 clamp(40px,8vw,92px)/2 "Noto Nastaliq Urdu","Noto Naskh Arabic",serif;color:var(--sun);align-self:flex-start;text-shadow:0 3px 18px rgba(0,0,0,.35)}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:700}
+#intro p{margin:0 0 20px;max-width:34em;font-size:17px}
+#go{align-self:flex-start;background:var(--red);padding:12px 28px;font-size:20px;font-weight:700;border-radius:4px;min-height:56px}
+#go:disabled{background:rgba(20,32,42,.65);cursor:default}
+#go:not(:disabled):hover{background:#e04a3c}
+#load{width:min(420px,100%);margin-top:16px}.ready #load{visibility:hidden}
+#load div{height:6px;background:rgba(20,32,42,.4);border-radius:3px;overflow:hidden}#bar1{display:block;height:100%;width:0;background:var(--sun)}
+#keys{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:4px;font-size:15px}
+</style>
+<main id="intro">
+<div id="ur" lang="ur" dir="rtl">حسینی چوک</div>
+<h1>Skardu Bazaar</h1>
+<p>Walk the bazaar around Hussaini Chowk, dress up, then take a 4x4 up the rough mountain roads to Satpara Lake.</p>
+<button id="go" disabled>Building the town</button>
+<div id="load"><div><i id="bar1"></i></div><span id="state" role="status">Starting</span></div>
+</main>
+<style>
+#hud{display:none}.play #hud{display:block}
+#map{position:fixed;left:20px;bottom:20px;width:168px;height:168px;border-radius:50%;border:4px solid var(--deep);background:var(--deep);pointer-events:none}
+#bar{position:fixed;right:16px;top:14px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+#bar button,#help,#prompt{background:rgba(20,32,42,.78);border-radius:4px;padding:8px 14px}
+#bar button:hover{background:var(--deep)}
+#place{position:fixed;right:28px;bottom:26px;text-align:right;opacity:0;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#place.on{animation:pl 5s both}@keyframes pl{0%{opacity:0;transform:translateY(8px)}10%,75%{opacity:1;transform:none}100%{opacity:0}}
+#zone{font-size:clamp(28px,4vw,42px);font-weight:700;line-height:1.1}#zoneU{font:700 26px/2.1 "Noto Nastaliq Urdu",serif;color:var(--sun)}
+#prompt{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);font-size:18px}
+kbd{font:inherit;font-weight:700;background:var(--ink);color:var(--deep);border-radius:3px;padding:1px 9px;margin-right:4px}
+#flip{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:var(--red);border-radius:4px;padding:10px 20px;font-size:18px}
+#speed{position:fixed;left:204px;bottom:26px;font-size:16px;text-shadow:0 2px 8px rgba(0,0,0,.7)}#speedN{font-size:40px;font-weight:700;line-height:1}
+#help{position:fixed;left:20px;top:14px;display:grid;gap:7px;font-size:15px;max-width:290px}
+.t{display:none}.touch .t{display:block}.touch .d{display:none!important}
+#pad{position:fixed;left:26px;bottom:26px;width:128px;height:128px;border-radius:50%;background:rgba(20,32,42,.45);border:3px solid rgba(255,248,234,.5);touch-action:none}
+#nub{position:absolute;inset:34px;border-radius:50%;background:rgba(255,248,234,.85)}
+#btns{position:fixed;right:20px;bottom:30px}#btns button{display:block;width:84px;height:84px;border-radius:50%;background:rgba(20,32,42,.7);margin-top:12px;font-size:17px}#bUse{background:var(--red)!important}
+.touch #map{left:16px;top:14px;bottom:auto;width:104px;height:104px}.touch #speed{left:132px;top:18px;bottom:auto}.touch #help{top:130px;left:16px}.touch #place{bottom:auto;top:236px}.touch #prompt{display:none}
+@media(max-width:600px){.touch #speed{left:24px;top:122px}#bar{left:140px;gap:6px}#bar button{padding:6px 10px;font-size:14px}}
+@media(max-height:480px){.touch #place{top:auto;bottom:24px;right:130px}}
+@media(max-width:600px){body:not(.touch) #bar{left:16px}body:not(.touch) #help{top:120px}}
+</style>
+<div id="hud">
+<canvas id="map" width="336" height="336" aria-hidden="true"></canvas>
+<button id="flip" type="button" hidden><kbd class="d">R</kbd>Back on the road</button><div id="speed" hidden><span id="speedN">0</span> km/h</div>
+<div id="bar"><button id="home">Back to road</button><button id="outfit">Outfit</button><button id="emo">Emotes</button><button id="time">Golden hour</button><button id="quality">High graphics</button><button id="sound">Sound on</button></div>
+<div id="help"><span class="d"><kbd>W A S D</kbd> move</span><span class="d"><kbd>Shift</kbd> run <kbd>Space</kbd> jump</span><span class="d"><kbd>Mouse</kbd> click, then look around</span><span class="d"><kbd>E</kbd> drive a parked vehicle</span><span class="d"><kbd>R</kbd> stuck? back to the road</span><span class="d">Driving: <kbd>Space</kbd> handbrake</span><span class="d"><kbd>O</kbd> change outfit <kbd>1</kbd>–<kbd>5</kbd> emotes</span><span class="d"><kbd>T</kbd> time of day <kbd>H</kbd> this help</span><span class="t">Left pad walks. Push it past the rim to run. Drag anywhere else to look around. Tap Outfit to dress up, or Back to road if you get stuck.</span></div>
+<div id="prompt" hidden><kbd>E</kbd> <span id="promptT"></span></div>
+<div id="place"><div id="zoneU" lang="ur" dir="rtl"></div><div id="zone"></div></div>
+<div class="t"><div id="pad"><div id="nub"></div></div><div id="btns"><button id="bUse" hidden>Drive</button><button id="bJump">Jump</button></div></div>
+</div>
+<style>
+#emotes{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
+#emotes button{background:rgba(20,32,42,.82);border-radius:4px;padding:8px 16px;white-space:nowrap}#emotes button:hover{background:var(--red)}
+#ward{position:fixed;right:0;top:0;bottom:0;width:min(400px,44vw);background:#1d3a40;display:flex;flex-direction:column;z-index:3}
+#ward header,#ward footer{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ward h2{margin:0;font-size:30px;line-height:1.1}
+#wBody{flex:1;overflow-y:auto;padding:0 20px 12px;touch-action:pan-y}
+#ward h3{margin:14px 0 8px;font-size:16px;font-weight:500;color:#a9cfc9}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:#2b5057;border-radius:4px;padding:8px 14px}
+.chips button:hover{background:#376770}.chips button[aria-pressed=true]{background:var(--sun);color:#2a1606;font-weight:700}
+.sw{display:flex;align-items:center;gap:10px;margin-bottom:4px}.sw>span{width:96px;font-size:15px;line-height:1.2}.sw>div{flex:1;display:flex;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border:7px solid #1d3a40;border-radius:50%;padding:0}.sw button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #1d3a40,0 0 0 -4px #fff;outline:3px solid var(--sun);outline-offset:-6px}
+#ward footer button{flex:1;border-radius:4px;font-size:18px;min-height:50px}#wRand{background:#2b5057}#wDone{background:var(--red);font-weight:700}
+.dressing #map,.dressing #bar,.dressing #help,.dressing #place,.dressing #prompt,.dressing #pad,.dressing #btns,.dressing #emotes{display:none!important}
+@media(max-aspect-ratio:21/20){#ward{top:auto;left:0;width:100%;height:50%;opacity:.999}#ward header{padding:10px 16px 0}#ward h2{font-size:24px}#wBody{padding:0 16px 8px}#ward footer{padding:8px 16px 12px}}
+.touch #emotes{bottom:auto;top:50%;right:14px;left:auto;transform:translateY(-50%);flex-direction:column}
+.touch.play #bUse[hidden]{display:none!important}
+</style>
+<div id="emotes" hidden></div>
+<aside id="ward" aria-label="Wardrobe" hidden><header><h2>Wardrobe</h2><span class="t" style="font-size:15px">Drag to turn</span></header><div id="wBody"></div><footer><button id="wRand" type="button">Surprise me</button><button id="wDone" type="button">Wear it</button></footer></aside>
+<script src="engine.js"></script>
+<script src="town.js"></script>
+<script src="trees.js"></script>
+<script src="world.js"></script>
+<script src="mountains.js"></script>
+<script src="houses.js"></script>
+<script src="actors.js"></script>
+<script src="cars.js"></script>
+<script src="vehicles.js"></script>
+<script src="sound.js"></script>
+<script src="hero.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
