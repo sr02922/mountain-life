@@ -30,9 +30,9 @@ class Phys{
  imp(r,j){this.v=V.add(this.v,V.mul(j,this.im));this.w=V.add(this.w,this.iI(V.cross(r,j)))}
  eff(r,n){return this.im+V.dot(V.cross(this.iI(V.cross(r,n)),r),n)}
  // push out of something solid; vb is the other side's velocity, ib its inverse mass
- touch(r,n,pen,e,mu,vb,ib=0){let u=this.at(r);if(vb)u=V.sub(u,vb);const vn=V.dot(u,n);let J=0;if(vn<0){J=-(1+(vn<-1.2?e:0))*vn/(this.eff(r,n)+ib);this.imp(r,V.mul(n,J));const t=V.sub(u,V.mul(n,vn)),tl=V.len(t);if(tl>.01){const d=V.mul(t,-1/tl),f=Math.min(mu*J,tl/(this.eff(r,d)+ib));this.imp(r,V.mul(d,f))}if(-vn>this.hit)this.hit=-vn}return J}
- step(dt,inp){const S=this.S,n=Math.max(1,Math.ceil(dt/.0042)),h=dt/n;for(let i=0;i<n;i++)this.sub(h,inp);this.solids();
-  const c=this.c,o=this.r(this.cg);c.x=this.p[0]-o[0];c.y=this.p[1]-o[1];c.z=this.p[2]-o[2];if(this.Y[1]>.25||Math.hypot(this.Z[0],this.Z[2])>.5)c.dir=Math.atan2(this.Z[0],this.Z[2]);c.v=V.dot(this.v,this.Z);c.up=this.Y[1];c.sp=V.len(this.v);c.pit=0;c.rol=0;
+ touch(r,n,pen,e,mu,vb,ib=0){let u=this.at(r);if(vb)u=V.sub(u,vb);const vn=V.dot(u,n);let J=0;if(vn<0){J=-(1+(vn<-1.2?e:0))*vn/(this.eff(r,n)+ib);this.imp(r,V.mul(n,J));const t=V.sub(u,V.mul(n,vn)),tl=V.len(t);if(tl>.01){const d=V.mul(t,-1/tl),f=Math.min(mu*J,tl/(this.eff(r,d)+ib));this.imp(r,V.mul(d,f))}if(-vn>this.hit)this.hit=-vn;if(vn<-5&&!vb){const k=1-Math.min(.10,(-vn-5)*.008);this.v=V.mul(this.v,k);this.w=V.mul(this.w,Math.max(k,.96))}}return J}
+ step(dt,inp){const v0=this.v,S=this.S,n=Math.max(1,Math.ceil(dt/.0042)),h=dt/n;for(let i=0;i<n;i++)this.sub(h,inp);this.solids();
+  const c=this.c,o=this.r(this.cg);c.x=this.p[0]-o[0];c.y=this.p[1]-o[1];c.z=this.p[2]-o[2];if(this.Y[1]>.25||Math.hypot(this.Z[0],this.Z[2])>.5)c.dir=Math.atan2(this.Z[0],this.Z[2]);c.v=V.dot(this.v,this.Z);this.jolt=Math.hypot(this.v[0]-v0[0],this.v[1]-v0[1],this.v[2]-v0[2]);c.up=this.Y[1];c.sp=V.len(this.v);c.pit=0;c.rol=0;
   c.mat=[...this.X,0,...this.Y,0,...this.Z,0,c.x,c.y,c.z,1];
   if(c.sp<.12&&V.len(this.w)<.12&&!inp.driven){this.still+=dt;if(this.still>1.2){this.awake=false;this.v=[0,0,0];this.w=[0,0,0]}}else this.still=0}
  sub(h,inp){const S=this.S,m=S.m,{X,Y,Z}=this,q4=m/this.wh.length;let F=[0,-9.81*m,0],Tq=[0,0,0];const add=(r,f)=>{F=V.add(F,f);Tq=V.add(Tq,V.cross(r,f))},sp=V.len(this.v),fv=V.dot(this.v,Z);
@@ -43,7 +43,7 @@ class Phys{
    if(d>=full){this.comp[i]=lerp(this.comp[i],0,1-Math.exp(-h*18));this.spin[i]+=(thr&&(S.awd||(S.front?w[4]:!w[4]))?clamp(thr*30-this.spin[i],-60*h,60*h):-this.spin[i]*h);continue}
    const x=Math.min(full-d,tr+rd*.7),cr=V.add(ra,V.mul(Y,-(full-x))),cw=V.add(this.p,cr);this.on[i]=true;this.nOn++;this.comp[i]=x;
    const e=.3,N=V.norm([groundH(cw[0]-e,cw[2])-groundH(cw[0]+e,cw[2]),2*e,groundH(cw[0],cw[2]-e)-groundH(cw[0],cw[2]+e)]);if(N[1]<.35){N[0]*=.5;N[2]*=.5}
-   const u=this.at(cr),k=q4*9.81/S.td,cd=2*.42*Math.sqrt(k*q4);let fz=k*x-cd*V.dot(u,N);if(x>tr)fz+=k*7*(x-tr);fz=clamp(fz,0,q4*9.81*7);add(cr,V.mul(N,fz));
+   const u=this.at(cr),k=q4*9.81/S.td,cd=2*.42*Math.sqrt(k*q4);const un=V.dot(u,N);let fz=k*x-cd*un;if(x>tr)fz+=k*7*(x-tr)*(un<0?1:.12);if(un>2.2)fz*=.3;fz=clamp(fz,0,q4*9.81*7);add(cr,V.mul(N,fz));
    // tyre
    let f=V.norm(V.sub(fw,V.mul(N,V.dot(fw,N))));const s=V.cross(N,f),vs=V.dot(u,s),vf=V.dot(u,f),loose=looseAt(cw[0],cw[2]);let mu=S.mu*(loose?S.off:1)*(N[1]<.62?.55:1);const rear=!w[4],lock=hold||(inp.hb&&rear);
    let fl=0,mx=mu*fz;if(lock)fl=clamp(-vf*q4*.5/h,-mx,mx)*(hold?1:.8);else{if(inp.brk)fl+=clamp(-vf*q4*.5/h,-mx,mx)*Math.min(1,inp.brk);const dr=S.awd||(S.front?w[4]:!w[4]);if(thr&&dr)fl+=thr*pw*m/drv;if(!thr)fl-=clamp(vf*q4*.5/h,-q4*.55,q4*.55);fl-=clamp(vf*3,-1,1)*fz*(loose?.022:.012)}
@@ -54,7 +54,7 @@ class Phys{
   this.v=V.add(this.v,V.mul(F,h*this.im));this.w=V.add(this.w,V.mul(this.iI(Tq),h));
   // gentle yaw steadying when the tyres are down
   if(this.nOn>2&&!inp.hb){const y=V.dot(this.w,Y),wb=2.7,want=fv/wb*Math.tan(inp.steer||0),lim=9.81*S.mu*.9/Math.max(3,Math.abs(fv)),d=clamp(want,-lim,lim)-y;this.w=V.add(this.w,V.mul(Y,d*Math.min(1,h*2.6)))}
-  this.w=V.mul(this.w,Math.exp(-h*(this.nOn?.35:.12)));const wl=V.len(this.w);if(wl>9)this.w=V.mul(this.w,9/wl);if(sp>55)this.v=V.mul(this.v,55/sp);
+  this.w=V.mul(this.w,Math.exp(-h*(this.nOn?.35:.10)));const wl=V.len(this.w);if(wl>9)this.w=V.mul(this.w,9/wl);if(sp>55)this.v=V.mul(this.v,55/sp);
   // body against the ground
   for(const a of this.pts){const r=this.r(V.sub(a,this.cg)),x=this.p[0]+r[0],y=this.p[1]+r[1],z=this.p[2]+r[2],g=groundH(x,z);if(y<g){const e=.35,N=V.norm([groundH(x-e,z)-groundH(x+e,z),2*e,groundH(x,z-e)-groundH(x,z+e)]),pen=(g-y)*N[1];this.touch(r,N,pen,.16,.55);this.p=V.add(this.p,V.mul(N,Math.min(pen*.3,.06)))}}
   this.p=V.add(this.p,V.mul(this.v,h));const[wx,wy,wz]=this.w,[x,y,z,w]=this.q,k=h*.5;let q=[x+k*(wx*w+wy*z-wz*y),y+k*(wy*w+wz*x-wx*z),z+k*(wz*w+wx*y-wy*x),w-k*(wx*x+wy*y+wz*z)];const l=Math.hypot(...q);this.q=q.map(v=>v/l);this.mats();

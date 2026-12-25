@@ -163,7 +163,7 @@ void main(){
 #define TP(s) (texture(uT,vec3(vP.zy*s,8.))*aw.x+texture(uT,vec3(vP.xz*s,8.))*aw.y+texture(uT,vec3(vP.xy*s,8.))*aw.z)
   vec4 b=TP(.0017),b2=TP(.0083);float n=b.a*.6+b2.a*.4;
   vec3 g=normalize(vN+vec3(b.r-.45,0.,b.g-.45)*.9+vec3(b2.r-.45,0.,b2.b-.42)*.5);N=g;
-  alb=mix(vec3(.17,.135,.105),vec3(.30,.245,.19),b.r)*(.55+b2.r)*vC;
+  alb=mix(vec3(.17,.135,.105),vec3(.30,.245,.19),b.r)*(.36+.78*b2.r)*vC;
   float sn=smoothstep(800.,1040.,vP.y+n*520.-(1.-g.y)*560.);alb=mix(alb,vec3(.40,.445,.52)*(.72+.6*b2.r),sn);gl=.05;
  }else if(sg<.5&&dist<60.&&!lf&&(L<8.5||L>17.5&&L<18.5)){
   float hx=texture(uT,vec3(vU+dx,la)).a-t.a,hy=texture(uT,vec3(vU+dy,la)).a-t.a;vec3 px=dFdx(vP),py=dFdy(vP),r1=cross(py,N),r2=cross(N,px);float dt=dot(px,r1);

@@ -45,7 +45,7 @@ const world={cols:[],plats:[],lamps:[],shopSpots:[],parked:[]};
 function floorH(x,z,y,h){const c=platGrid.get((Math.floor(x)>>3)+','+(Math.floor(z)>>3));if(c)for(const p of c){if(p.h<=h||p.over&&(y===undefined||y<p.h-.9)||x<=p.x0||x>=p.x1||z<=p.z0||z>=p.z1)continue;if(p.o){const o=p.o,dx=x-o[0],dz=z-o[1];if(Math.abs(dx*o[2]+dz*o[3])>o[6]||Math.abs(dx*o[4]+dz*o[5])>o[7])continue}h=p.h}return h}
 function groundH(x,z,y){
  if(Math.abs(x)>320||z>300){let h=outerH(x,z);if(flatD(x,z)<=0){if(x<0){const q=streetAt(x,z);if(q.e<0)h=Math.max(h,.17);else if(q.w<0)h=Math.max(h,.32)}return floorH(x,z,y,h)}return h}
- if(z<TOWN.zN){if(x<HG.x0||z<HG.z0||x>=HG.x0+(HG.nx-1)*HG.s||z>=HG.z0+(HG.nz-1)*HG.s)return .1;let h=triH(HG,x,z);const r=roadAt(x,z);if(r&&r[0]<r[3].w+1.4)h=Math.max(h,r[1]+ribbon(r[0],r[3].w));return z<-285?floorH(x,z,y,h):h}
+ if(z<TOWN.zN){if(x<HG.x0||z<HG.z0||x>=HG.x0+(HG.nx-1)*HG.s||z>=HG.z0+(HG.nz-1)*HG.s)return .1;let h=triH(HG,x,z);const r=roadAt(x,z);if(r&&r[0]<r[3].w+SHO(r[3].w))h=Math.max(h,r[1]+ribbon(r[0],r[3].w));return z<-285?floorH(x,z,y,h):h}
  let h=townGround(x,z);
  // the first metres of the mountain roads lie inside the town square, so stand on the gravel that is drawn there
  if(Math.abs(x)>292||z>288||z<-174){const r=roadAt(x,z);if(r&&r[0]<r[3].w)h=Math.max(h,r[1]+ribbon(r[0],r[3].w))}
@@ -73,7 +73,7 @@ function buildWorld(){
    const N=(i,j)=>{const h=(a,b)=>HG.h[clamp(b,0,HG.nz-1)*HG.nx+clamp(a,0,HG.nx-1)];return V.norm([h(i-1,j)-h(i+1,j),4,h(i,j-1)-h(i,j+1)])};const g=B.geo(a),o=g.p.length/3,s=1/B.scale;for(const[p,q]of[[a,N(i,j+1)],[b,N(i+1,j+1)],[c,N(i+1,j)],[d,N(i,j)]])B.vert(g,p,q,p[0]*s,p[2]*s+p[1]*s*.8,vc(p));g.i.push(o,o+1,o+2,o,o+2,o+3)}
  // ===== mountains and valley floor =====
  B.group='Mountains';B.fixed='Mountains';{const NA=400,rr=[];let q=300;while(q<6200){rr.push(q);q*=1.047}
-  const inside=(x,z)=>Math.abs(x)<700&&z>-425&&z<700,mh=(x,z)=>inside(x,z)&&(Math.abs(x)>330||z>310)?-9:mtnH(x,z);  const P=rr.map(d=>{const a=[];for(let k=0;k<NA;k++){const t=k/NA*Math.PI*2,x=Math.cos(t)*d,z=Math.sin(t)*d;let y=mh(x,z);const river=smooth(150,90,Math.abs(z+720+90*Math.sin(x*.0022)))*(d<2600?1:0);y=lerp(y,-6,river);a.push([x,y,z])}return a});
+  const inside=(x,z)=>Math.abs(x)<700&&z>-425&&z<700,mh=(x,z)=>inside(x,z)&&(Math.abs(x)>330||z>310)?-9:mtnH(x,z);  const P=rr.map(d=>{const a=[];for(let k=0;k<NA;k++){const t=k/NA*Math.PI*2,x=Math.cos(t)*d,z=Math.sin(t)*d;let y=mh(x,z);const river=smooth(150,90,Math.abs(z+720+90*Math.sin(x*.0022)))*smooth(2100,1350,d);y=lerp(y,-6,river);a.push([x,y,z])}return a});
   B.mat(T.ROCK,[1,1,1],60,.05,0,7);
   // near rings are dirt floor, further out the shader paints rock and snow
   const cut=rr.findIndex(d=>d>1250);B.mat(T.DIRT,[.74,.66,.52],14,.05);B.loft(P.slice(0,cut+1).reverse(),{col:p=>{const g=smooth(.45,.6,fbm(p[0]*.006,p[2]*.006,3,0,88))*(p[2]>-560?1:.15);return V.lerp([.74,.69,.6],[.42,.48,.27],g)}});

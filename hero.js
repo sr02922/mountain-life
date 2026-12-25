@@ -190,10 +190,12 @@ function heroPose(s,W,out,locals){
   if(air>0){const up=smooth(-2.5,3,s.vy||0),A=i?[-.075,lerp(.12,.30,up),lerp(-.05,-.16,up)]:[.075,lerp(.10,.40,up),lerp(.12,.16,up)];F=V.lerp(F,A,air);ph=lerp(ph,lerp(.35,.6,up),air);toe=lerp(toe,.1,air)}else if(s.ground)F[1]+=s.ground[i]*(1);
   if(s.sit&&s.sit.peg){const k=s.sit.peg;F=[sg*k[0],k[1]+(s.sit.foot&&!i?s.sit.foot[0]-k[1]:0),k[2]];if(s.sit.foot&&!i)F[0]+=.14;ph=s.sit.foot&&!i?0:.25;toe=0;yaw=sg*.10}
   else if(s.sit){F=[sg*.15,.09+.02*sg*Math.sin(t*1.3),.40];ph=.12;toe=0;yaw=sg*.12}
+  if(s.flop!==undefined){const q=Math.sin(t*9+i*2.4)*s.flop;F=[sg*(.14+.10*s.flop),.16*s.flop+.10*Math.max(0,q),.16*q];ph=.7*s.flop;toe=0;yaw=sg*.3}
   if(s.swim){const q=Math.sin(t*(6+s.swim.v*2.4)+(i?Math.PI:0));F=[sg*.10,lerp(.16+.10*q,.03,s.swim.k),lerp(.06+.16*q,-.02+.15*q,s.swim.k)];ph=lerp(.5,1.15,s.swim.k);toe=0;yaw=sg*.1}
   feet.push({F,ph,toe,yaw})}
  // ---- pelvis, spine, head
  const c1=Math.cos(TAU*(p-g.duty/2)),c2=Math.cos(2*TAU*(p-g.duty/2)),cp=Math.cos(TAU*p);
+ if(s.flop!==undefined){const k=s.flop;o.hl=['Chest',[.30+.24*k,lerp(.62,1.02,k)+.16*k*Math.sin(t*11),.10+.18*k*Math.cos(t*8)],1];o.hr=['Chest',[-.30-.24*k,lerp(.62,1.02,k)+.16*k*Math.sin(t*10+2),.10+.18*k*Math.cos(t*9+1)],1];o.headX+=.25*Math.sin(t*7)*k;o.mouth=Math.max(o.mouth,.8*k)}
  if(s.swim){const k=s.swim.k,a=s.swim.ph*TAU;for(const[n,sg,b]of[['hl',1,a],['hr',-1,a+Math.PI]])o[n]=['Chest',[sg*lerp(.40+.05*Math.sin(t*3),.15,k),lerp(1.02+.05*Math.sin(t*3+sg),1.10+.56*Math.cos(b),k),lerp(.24,.06+.30*Math.sin(b),k)],1];o.headX+=-1.15*k;o.chestY+=.22*Math.sin(a)*k;o.mouth=Math.max(o.mouth,.35)}
  if(s.sit&&s.sit.bar){const b=s.sit.bar,k=(s.sit.steer||0)*b[0];o.hl=['Pelvis',[b[0],.74+b[1],b[2]-k],1];o.hr=['Pelvis',[-b[0],.74+b[1],b[2]+k],1];o.spineX+=s.sit.lean;o.headX+=-s.sit.lean*.35;o.bounce+=-.36+(s.sit.b||0)}
  else if(s.sit){const k=s.sit.steer||0;o.hl=['Chest',[.13,1.0+.10*k,.37],1];o.hr=['Chest',[-.13,1.0-.10*k,.37],1];o.bounce+=-.36+(s.sit.b||0)}
