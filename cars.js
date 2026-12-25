@@ -2,13 +2,13 @@
 'use strict';
 // smooth curve through [z,v] points
 const curveAt=P=>z=>{if(z<=P[0][0])return P[0][1];const n=P.length;if(z>=P[n-1][0])return P[n-1][1];let i=0;while(z>P[i+1][0])i++;const sl=k=>{const a=P[Math.max(0,k-1)],b=P[Math.min(n-1,k+1)];if(k>0&&k<n-1){const l=(P[k][1]-a[1])/(P[k][0]-a[0]),r=(b[1]-P[k][1])/(b[0]-P[k][0]);return l*r<=0?0:2*l*r/(l+r)}return 0},a=P[i],b=P[i+1],h=b[0]-a[0],t=(z-a[0])/h;return a[1]*(1+2*t)*(1-t)**2+h*sl(i)*t*(1-t)**2+b[1]*t*t*(3-2*t)+h*sl(i+1)*t*t*(t-1)};
-function buildFineCar(kind){const lux=kind==='lux',B=new Builder(1e6);B.fixed='car';
- const K=lux?{z0:-2.46,z1:2.47,r:.42,Ra:.52,wz:[-1.45,1.47],tr:.845,sill:.5,
+function buildFineCar(kind){const G0=FINE[kind],lux=G0?!!G0.tall:kind==='lux',B=new Builder(1e6);B.fixed='car';
+ const K=G0||(lux?{z0:-2.46,z1:2.47,r:.42,Ra:.52,wz:[-1.45,1.47],tr:.845,sill:.5,
    W:[[-2.46,.90],[-2.2,.965],[-1.4,.985],[0,.98],[1.4,.985],[2.1,.955],[2.47,.86]],ys:[[-2.46,1.13],[-1.2,1.17],[.6,1.145],[1.5,1.11],[2.47,1.0]],yt:[[-2.46,1.19],[-.5,1.22],[.9,1.235],[1.5,1.205],[2.2,1.15],[2.47,1.06]],bowF:.17,bowR:.07,e:.42,
    g0:-2.36,g1:1.22,gw:[[-2.36,.86],[-1,.905],[.4,.90],[1.22,.80]],rw:[[-2.36,.70],[-1.4,.765],[.2,.765],[1.22,.69]],roof:[[-2.36,1.20],[-2.33,1.42],[-2.26,1.74],[-2.08,1.895],[-1.3,1.945],[-.2,1.945],[.32,1.885],[.75,1.60],[1.22,1.20]]}
   :{z0:-2.22,z1:2.27,r:.35,Ra:.405,wz:[-1.27,1.33],tr:.80,sill:.17,
    W:[[-2.22,.90],[-1.8,.985],[-1.2,1.0],[-.45,.93],[.3,.905],[1.1,.965],[1.7,.95],[2.27,.70]],ys:[[-2.22,.81],[-1.27,.865],[-.3,.755],[.55,.735],[1.3,.815],[1.85,.635],[2.27,.43]],yt:[[-2.22,.90],[-1.3,.92],[-.2,.84],[.7,.80],[1.3,.79],[1.9,.645],[2.27,.47]],bowF:.34,bowR:.10,e:.62,
-   g0:-1.75,g1:1.12,gw:[[-1.75,.52],[-.8,.72],[.2,.77],[1.12,.66]],rw:[[-1.75,.34],[-.8,.50],[.1,.56],[.6,.55],[1.12,.52]],roof:[[-1.75,.90],[-1.2,1.02],[-.5,1.165],[.0,1.20],[.32,1.165],[.75,.98],[1.12,.775]]};
+   g0:-1.75,g1:1.12,gw:[[-1.75,.52],[-.8,.72],[.2,.77],[1.12,.66]],rw:[[-1.75,.34],[-.8,.50],[.1,.56],[.6,.55],[1.12,.52]],roof:[[-1.75,.90],[-1.2,1.02],[-.5,1.165],[.0,1.20],[.32,1.165],[.75,.98],[1.12,.775]]});const LOW=G0?G0.low:lux?.63:.235;
  const f={};for(const k of['W','ys','yt','gw','rw','roof'])f[k]=curveAt(K[k]);
  const arch=z=>{let y=K.sill;for(const w of K.wz){const d=Math.abs(z-w);if(d<K.Ra)y=Math.max(y,K.r+.02+Math.sqrt(K.Ra*K.Ra-d*d))}return y},
   prof=s=>lux?1-.05*(1-s)**2-.045*s**4+.012*Math.exp(-((s-.62)**2)/.004):1-.10*(1-s)**2-.09*s**3-.05*Math.exp(-((s-.38)**2)/.03)*1,
@@ -21,13 +21,14 @@ function buildFineCar(kind){const lux=kind==='lux',B=new Builder(1e6);B.fixed='c
  const grid=(G,mat,mirror=true,fl=1)=>{const m=G.length,n=G[0].length,N=G.map((r,i)=>r.map((p,j)=>{const a=G[Math.max(0,i-1)][j],b=G[Math.min(m-1,i+1)][j],c=r[Math.max(0,j-1)],d=r[Math.min(n-1,j+1)];let v=V.norm(V.cross(V.sub(d,c),V.sub(b,a)));if(mirror&&Math.abs(p[0])<.002)v=V.norm([0,v[1],v[2]]);return V.mul(v,fl)})),g=B.geo([0,0,0]);
   for(let i=0;i<m-1;i++)for(let j=0;j<n-1;j++){if(mat(i,j)===false)continue;const P=[G[i][j],G[i+1][j],G[i+1][j+1],G[i][j+1]],Q=[N[i][j],N[i+1][j],N[i+1][j+1],N[i][j+1]];for(const s of mirror?[1,-1]:[1]){const o=g.p.length/3;P.forEach((p,k)=>B.vert(g,[p[0]*s,p[1],p[2]],[Q[k][0]*s,Q[k][1],Q[k][2]],p[2],p[1]));g.i.push(o,o+1,o+2,o,o+2,o+3)}}};
  const PAINT=()=>B.mat(T.PLAIN,[1,1,1],1,.93,0,1),BLK=(g=.35)=>B.mat(T.PLAIN,[.045,.045,.05],1,g),GL=()=>B.mat(T.PLAIN,[.03,.037,.042],1,.97),CH=()=>B.mat(T.PLAIN,[.72,.73,.75],1,.9),BR=()=>{};
- const S=zs.map(section),two=(i,j)=>{const y=(S[i][j][1]+S[i][j+1][1])/2;if(lux&&y<.63||!lux&&y<.235)BLK(lux?.3:.5);else PAINT()};grid(S,two);
+ const S=zs.map(section),two=(i,j)=>{const y=(S[i][j][1]+S[i][j+1][1])/2;if(y<LOW)BLK(lux?.3:.5);else PAINT()};grid(S,two);
  // nose and tail panels close the shell exactly on its first and last section
- const cap=(sec,zE,front)=>{const M=14,G=sec.map((p,j)=>{const r=[];for(let k=0;k<=M;k++){const x=p[0]*(1-2*k/M),y=p[1];r.push([x,y,bow(zE,x)])}return r});grid(G,(i)=>{const y=(sec[i][1]+sec[i+1][1])/2;if(y<(lux?.63:.235))BLK(.3);else PAINT()},false,front?-1:1)};cap(S[S.length-1],K.z1,true);cap(S[0],K.z0,false);
+ const cap=(sec,zE,front)=>{const M=14,G=sec.map((p,j)=>{const r=[];for(let k=0;k<=M;k++){const x=p[0]*(1-2*k/M),y=p[1];r.push([x,y,bow(zE,x)])}return r});grid(G,(i)=>{const y=(sec[i][1]+sec[i+1][1])/2;if(y<LOW)BLK(.3);else PAINT()},false,front?-1:1)};cap(S[S.length-1],K.z1,true);cap(S[0],K.z0,false);
  // greenhouse
- const gz=[];for(let i=0;i<=40;i++)gz.push(lerp(K.g0,K.g1,i/40));const pil=lux?[-2.12,-1.52,-1.44,-.42,-.32,.60]:[-.62,-.55,.50];for(const p of pil){let b=0;gz.forEach((z,i)=>{if(Math.abs(z-p)<Math.abs(gz[b]-p))b=i});gz[b]=p}
+ const gz=[];for(let i=0;i<=40;i++)gz.push(lerp(K.g0,K.g1,i/40));const pil=G0?G0.pil.flatMap(p=>[p-.045,p+.045]).concat(G0.win):lux?[-2.12,-1.52,-1.44,-.42,-.32,.60]:[-.62,-.55,.50];for(const p of pil){let b=0;gz.forEach((z,i)=>{if(Math.abs(z-p)<Math.abs(gz[b]-p))b=i});gz[b]=p}
  const GS=8,GT=8,gsec=z=>{const q=[],yr=f.roof(z),yb=Math.min(f.ys(z)-.03,yr-.02),w0=f.gw(z),w1=f.rw(z),ye=Math.max(yb+.01,yr-(lux?.10:.09));for(let j=0;j<=GS;j++){const s=j/GS,x=lerp(w0,w1,s**1.15);q.push([x,lerp(yb,ye,s),z+(z>.2?.13:-.05)*(1-(x/w0)**2)*smooth(.1,.9,Math.abs(z))])}for(let j=1;j<=GT;j++){const a=j/GT*Math.PI/2,x=w1*(j===GT?0:Math.cos(a)**.5);q.push([x,lerp(ye,yr,Math.sin(a)**.55),z+(z>.2?.13:-.05)*(1-(x/w0)**2)*smooth(.1,.9,Math.abs(z))])}return q},GG=gz.map(gsec);
  grid(GG,(i,j)=>{const z=(gz[i]+gz[i+1])/2,top=j>=GS,s=(j+.5)/GS,x=(GG[i][j][0]+GG[i][j+1][0])/2,rw=f.rw(z);
+  if(G0){if(!top&&j>=1&&z>K.win[0]&&z<K.win[1]&&!K.pil.some(p=>Math.abs(z-p)<.05)&&f.roof(z)-f.ys(z)>.16)return GL();if(top&&z>K.ws)return x<rw*.94?GL():K.dark?BLK(.7):PAINT();if(top&&z<K.rg)return x<rw*.86?GL():K.dark?BLK(.7):PAINT();if(K.dark&&(top||z<K.win[0]||K.dark>1))return BLK(.88);return PAINT()}
   if(lux){if(!top&&j>=2&&j<GS-0&&z>-2.12&&z<.60&&!(z>-1.52&&z<-1.44)&&!(z>-.42&&z<-.32)&&f.roof(z)-.1>1.32)return GL();if(top&&z>.36)return x<rw*.93?GL():BLK(.8);if(top&&z<-2.2)return x<rw*.85?GL():BLK(.8);return BLK(.86)}
   if(!top&&j>=1&&z>-.98&&z<.50&&!(z>-.62&&z<-.55)&&f.roof(z)>.99)return GL();if(top&&z>.36)return x<rw*.94?GL():BLK(.7);if(top&&z<-.62&&x<rw*.62)return BLK(.85);PAINT()});
  // helpers that follow the skin
@@ -39,10 +40,11 @@ function buildFineCar(kind){const lux=kind==='lux',B=new Builder(1e6);B.fixed='c
  B.box(-inX,K.sill-.02,K.z0+.12,inX,K.sill+.05,K.z1-.16);B.box(-K.W[3][1]+.06,K.sill-.02,K.wz[0]+K.Ra,K.W[3][1]-.06,K.sill+.05,K.wz[1]-K.Ra);
  // arch trim
  for(const w of K.wz){const G=[],tw=lux?.075:.028;BLK(lux?.28:.6);for(let i=0;i<=24;i++){const a=i/24*Math.PI,r=[];for(let k=0;k<=3;k++){const R=K.Ra-.006+tw*k/3,z=w-Math.cos(a)*R,y=Math.max(K.sill+.0,K.r+.02+Math.sin(a)*R);const x=sideX(z,y);r.push([x+(k===3?.002:.016),y,bow(z,x)])}G.push(r)}grid(G,()=>{})}
- const wh=[];for(const z of K.wz)for(const s of[1,-1])wh.push([s*K.tr,K.r,z,K.r,z===K.wz[1],lux?.40:z>0?.42:.50]);
+ const wh=[];for(const z of K.wz)for(const s of[1,-1])wh.push([s*K.tr,K.r,z,K.r,z===K.wz[1],G0?G0.tw:lux?.40:z>0?.42:.50]);
  const mirror=(z,y,w)=>{PAINT();for(const s of[1,-1]){B.ball(s*(sideX(z,y-.05)+w),y+.05,z,.115,lux?.085:.052,.07,14,8);BLK(.3);B.tube([[s*(sideX(z,y-.06)-.03),y-.04,z+.02],[s*(sideX(z,y-.05)+w-.03),y+.02,z+.01]],.022,6);B.mat(T.PLAIN,[.5,.56,.6],1,.98);B.ball(s*(sideX(z,y-.05)+w),y+.05,z-.045,.095,lux?.068:.04,.035,12,6);PAINT()}};
  const plate=(e,y)=>{B.mat(T.PLAIN,[.92,.92,.9],1,.4);const d=e?1:-1,z=face(e,0)+d*.02;B.box(-.25,y-.06,z-.012,.25,y+.06,z+.012)};
- if(lux){
+ if(G0){G0.det({B,K,f,PAINT,BLK,GL,CH,fp,patch,line,sp,bx,mirror,plate,face,bow,sideX,grid})}
+ else if(lux){
   // front: three stacked light tiles each side, dark honeycomb panel, body colour brow
   BLK(.55);fp(1,0,.47,.74,.99,.012);CH();for(let i=0;i<7;i++){const x=.06+i*.064;fp(1,x-.010,x+.010,.76,.97,.028,1)}fp(1,-.0,.012,.76,.97,.028,1);BLK(.6);fp(1,.50,.80,.74,1.0,.010);for(let i=0;i<3;i++){B.mat(T.PLAIN,[1,.98,.93],1,.95,.9);fp(1,.525+i*.09,.595+i*.09,.885,.965,.026,2);B.mat(T.PLAIN,[.75,.80,.85],1,.95,.2);fp(1,.525+i*.09,.595+i*.09,.775,.86,.022,2)}B.mat(T.PLAIN,[1,.55,.12],1,.8,.35);patch(2.30,2.40,.80,.95,.006);
   BLK(.25);fp(1,0,.80,.40,.62,.035);BLK(.6);fp(1,.0,.52,.45,.56,.042);CH();fp(1,.0,.44,.385,.425,.07);B.mat(T.PLAIN,[1,.97,.88],1,.9,.4);fp(1,.62,.72,.48,.55,.045,2);for(const s of[1,-1]){B.mat(T.PLAIN,[.75,.12,.1],1,.5);B.tube([[s*.36,.42,2.60],[s*.36,.47,2.70],[s*.36,.52,2.60]],.018,6)}plate(1,.66);
@@ -77,12 +79,12 @@ function buildFineCar(kind){const lux=kind==='lux',B=new Builder(1e6);B.fixed='c
   for(const s of[1,-1]){PAINT();const P=[[1.12,-2.30],[1.17,-1.80],[1.36,-1.82],[1.47,-2.10],[1.47,-2.34]];for(const x of[.945,.958])for(let i=1;i<P.length-1;i++)B.quad([s*x,...P[0]],[s*x,...P[i]],[s*x,...P[i+1]],[s*x,...P[i+1]],false,null,[s*(x>.95?1:-1),0,0]);BLK(.6);const st=[[f.yt(-1.75)-.04,-1.70],[1.12,-1.80],[1.30,-1.94]];for(const x of[.36,.385])for(let i=0;i<2;i++)B.quad([s*x,st[i][0],st[i][1]],[s*x,st[i+1][0],st[i+1][1]],[s*x,st[i+1][0]-.02,st[i+1][1]-.13],[s*x,st[i][0],st[i][1]-.20],false,null,[s*(x>.37?1:-1),0,0])}
   BLK(.3);for(const s of[1,-1])B.tube([[s*.05,.80,1.10],[s*.40,.84,1.02]],.008,4)
  }
- return{geo:[...B.chunks.values()][0],wheel:fineWheel(lux),wh}}
+ return{geo:[...B.chunks.values()][0],wheel:fineWheel(G0?G0.off:lux,G0&&G0.rim),wh}}
 // tyre with rounded shoulders, deep rim, split spokes, brake disc. Same on both faces, radius 1, half width .31
-function fineWheel(off){const W=new Builder(1e6);W.fixed='wheel';const n=36,ring=(x,r)=>{const q=[];for(let k=0;k<n;k++){const a=k/n*6.283;q.push([x,Math.sin(a)*r,Math.cos(a)*r])}return q},rim=off?.63:.74;
+function fineWheel(off,RC){const W=new Builder(1e6);W.fixed='wheel';const n=36,ring=(x,r)=>{const q=[];for(let k=0;k<n;k++){const a=k/n*6.283;q.push([x,Math.sin(a)*r,Math.cos(a)*r])}return q},rim=off?.63:.74;
  W.mat(T.PLAIN,[.045,.045,.048],1,.16);W.loft([[-.27,rim],[-.315,rim+.06],[-.33,(rim+1)/2],[-.315,.93],[-.255,.985],[-.1,1],[.1,1],[.255,.985],[.315,.93],[.33,(rim+1)/2],[.315,rim+.06],[.27,rim]].map(p=>ring(p[0],p[1])));
  const spin=(a,f)=>{W.push([1,0,0,0,0,Math.cos(a),Math.sin(a),0,0,-Math.sin(a),Math.cos(a),0,0,0,0,1]);f();W.pop()};W.mat(T.PLAIN,[.03,.03,.032],1,.12);const L=off?30:22;for(let k=0;k<L;k++)spin(k/L*6.283,()=>{if(off){W.box(k%2?.02:-.33,.955,-.05,k%2?.33:-.02,1.03,.05);W.box(-.05,.98,-.03,.05,1.025,.035)}else for(const x of[-.15,0,.15])W.box(x-.03,.985,-.10,x+.045,1.006,.10)});
- const met=off?[.60,.61,.63]:[.20,.20,.215];W.mat(T.PLAIN,met,1,.88);for(const s of[1,-1])W.loft([[.285,rim+.01],[.275,rim-.035],[.20,rim-.05],[.02,rim-.07]].map(p=>ring(s*p[0],p[1])));W.mat(T.PLAIN,[.40,.40,.41],1,.7);W.drum(0,0,0,rim*.78,.05,28);W.mat(T.PLAIN,[.12,.12,.125],1,.4);W.drum(0,0,0,rim*.34,.10,16);
+ const met=RC||(off?[.60,.61,.63]:[.20,.20,.215]);W.mat(T.PLAIN,met,1,.88);for(const s of[1,-1])W.loft([[.285,rim+.01],[.275,rim-.035],[.20,rim-.05],[.02,rim-.07]].map(p=>ring(s*p[0],p[1])));W.mat(T.PLAIN,[.40,.40,.41],1,.7);W.drum(0,0,0,rim*.78,.05,28);W.mat(T.PLAIN,[.12,.12,.125],1,.4);W.drum(0,0,0,rim*.34,.10,16);
  const N=off?6:7;W.mat(T.PLAIN,met,1,.9);for(const s of[1,-1])for(let k=0;k<N;k++)for(const d of[-1,1])spin(k/N*6.283,()=>{const q=(y,z,x)=>[s*x,y,z],w=off?.05:.028,A=[q(.12,d*.03-w,.20),q(.12,d*.03+w,.20),q(rim-.035,d*(off?.17:.13)+w*.8,.262),q(rim-.035,d*(off?.17:.13)-w*.8,.262)];W.quad(A[0],A[1],A[2],A[3],false,null,[s,0,0]);const b=A.map(p=>[p[0]-s*.07,p[1],p[2]]);W.quad(A[1],b[1],b[2],A[2],false,null,[0,0,1]);W.quad(A[0],A[3],b[3],b[0],false,null,[0,0,-1])});
  W.mat(T.PLAIN,off?[.10,.10,.11]:[.80,.45,.08],1,.7);for(const s of[1,-1]){W.drum(s*.19,0,0,.13,.06,14);W.mat(T.PLAIN,[.6,.6,.62],1,.85);for(let k=0;k<5;k++){const a=k*1.2566;W.ball(s*.225,Math.sin(a)*.085,Math.cos(a)*.085,.015,.018,.018,6,4)}W.mat(T.PLAIN,off?[.10,.10,.11]:[.80,.45,.08],1,.7)}
  return[...W.chunks.values()][0]}

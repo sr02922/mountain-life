@@ -1,6 +1,8 @@
 # Skardu Bazaar
 
-A 3D open-world browser game set in Skardu, Gilgit-Baltistan, Pakistan. Walk the bazaars from Yadgar Chowk to Hussaini Chowk, change outfits, drive 4x4s, vans and tractors on the mountain roads, and climb to Kharpocho Fort.
+A 3D open-world browser game set in Skardu, Gilgit-Baltistan, Pakistan. Farm your own land, sell the harvest for rupees and buy cars and bikes at K2-Showroom. Walk the bazaars from Yadgar Chowk to Hussaini Chowk, make deliveries, drive the mountain roads, swim in Satpara Lake and climb to Kharpocho Fort.
+
+Progress is saved in the browser you play in.
 
 ## Play
 

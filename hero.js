@@ -170,6 +170,9 @@ const ACTS={
  look:{d:3.6,idle:1,f(o,t,w){o.hr=['Head',[-.13,1.5,.2],w];o.hrFlat=w;o.hrUp=w*.5;o.headY+=.75*Math.sin(t*1.75)*w;o.eyeX+=.5*Math.sin(t*1.75+.5)*w;o.lid=Math.max(o.lid,.28*w);o.spineX+=.1*w;o.brow-=.3*w}},
  puff:{d:3.8,idle:1,f(o,t,w){const b=Math.sin(t*6.5);o.hl=['Thigh.L',[.1,.43,.075],w];o.hr=['Thigh.R',[-.1,.43,.075],w];o.spineX+=(.78+.05*b)*w;o.headX+=(-.34+.06*b)*w;o.bounce+=-.045*w;o.mouth=Math.max(o.mouth,(.7+.3*b)*w);o.shrug+=.015*b*w;o.lid=Math.max(o.lid,.35*w);o.browL+=.5*w;o.browR+=.5*w}},
  toes:{d:2.6,idle:1,f(o,t,w){o.heel=(.5+.5*Math.sin(t*7.2-1.57))*.6*w;o.hl=['Pelvis',[.06,.74,-.17],w];o.hr=['Pelvis',[-.06,.76,-.17],w];o.headZ+=.1*Math.sin(t*3.6)*w;o.eyeY+=.5*w;o.mouth=Math.max(o.mouth,.1*w)}}};
+Object.assign(ACTS,{
+ dig:{d:.95,f(o,t,w){const q=Math.sin(Math.min(1,t/.62)*Math.PI*2-1.2);o.spineX+=(.62+.24*q)*w;o.pelYaw+=.16*w;o.hl=['Chest',[.10,.72-.13*q,.42],w];o.hr=['Chest',[-.06,.92-.15*q,.34],w];o.bounce+=-.06*w;o.headX+=-.18*w;o.brow-=.2*w}},
+ pour:{d:.95,f(o,t,w){o.spineX+=.30*w;o.hl=['Chest',[.08,.86,.36],w];o.hr=['Chest',[-.10,.94+.02*Math.sin(t*9),.40],w];o.headX+=.12*w;o.chestY+=.18*Math.sin(t*5)*w}}});
 const EMOTES=[['wave','Wave'],['salaam','Salaam'],['dance','Dance'],['laugh','Laugh'],['stretch','Stretch']];
 /* s: p phase, v speed, t time, air 0..1, vy, land, lean, bank, act {name,t,w}, blink, look [yaw,pitch], ground [dyL,dyR], springs {hat,tail,scarf,hemF,hemB} , puffed */
 function heroPose(s,W,out,locals){
@@ -185,11 +188,15 @@ function heroPose(s,W,out,locals){
   const id=[sg*.098,h0,sg*.018],m=w;let F=[lerp(id[0],sg*lerp(.062,.036,run),m),lerp(id[1],y,m),lerp(id[2],z,m)];ph*=m;toe*=m;let yaw=sg*lerp(.24,.08,m);
   if(o.heel){const[dz,dy]=roll(.095,o.heel);F[1]+=dy-h0;F[2]+=dz;ph+=o.heel;toe-=o.heel*.95}F[1]+=(i?o.liftR:o.liftL)+o.lift;ph+=(i?o.liftR:o.liftL)*4+o.lift*7;
   if(air>0){const up=smooth(-2.5,3,s.vy||0),A=i?[-.075,lerp(.12,.30,up),lerp(-.05,-.16,up)]:[.075,lerp(.10,.40,up),lerp(.12,.16,up)];F=V.lerp(F,A,air);ph=lerp(ph,lerp(.35,.6,up),air);toe=lerp(toe,.1,air)}else if(s.ground)F[1]+=s.ground[i]*(1);
-  if(s.sit){F=[sg*.15,.09+.02*sg*Math.sin(t*1.3),.40];ph=.12;toe=0;yaw=sg*.12}
+  if(s.sit&&s.sit.peg){const k=s.sit.peg;F=[sg*k[0],k[1]+(s.sit.foot&&!i?s.sit.foot[0]-k[1]:0),k[2]];if(s.sit.foot&&!i)F[0]+=.14;ph=s.sit.foot&&!i?0:.25;toe=0;yaw=sg*.10}
+  else if(s.sit){F=[sg*.15,.09+.02*sg*Math.sin(t*1.3),.40];ph=.12;toe=0;yaw=sg*.12}
+  if(s.swim){const q=Math.sin(t*(6+s.swim.v*2.4)+(i?Math.PI:0));F=[sg*.10,lerp(.16+.10*q,.03,s.swim.k),lerp(.06+.16*q,-.02+.15*q,s.swim.k)];ph=lerp(.5,1.15,s.swim.k);toe=0;yaw=sg*.1}
   feet.push({F,ph,toe,yaw})}
  // ---- pelvis, spine, head
  const c1=Math.cos(TAU*(p-g.duty/2)),c2=Math.cos(2*TAU*(p-g.duty/2)),cp=Math.cos(TAU*p);
- if(s.sit){const k=s.sit.steer||0;o.hl=['Chest',[.13,1.0+.10*k,.37],1];o.hr=['Chest',[-.13,1.0-.10*k,.37],1];o.bounce+=-.36+(s.sit.b||0)}
+ if(s.swim){const k=s.swim.k,a=s.swim.ph*TAU;for(const[n,sg,b]of[['hl',1,a],['hr',-1,a+Math.PI]])o[n]=['Chest',[sg*lerp(.40+.05*Math.sin(t*3),.15,k),lerp(1.02+.05*Math.sin(t*3+sg),1.10+.56*Math.cos(b),k),lerp(.24,.06+.30*Math.sin(b),k)],1];o.headX+=-1.15*k;o.chestY+=.22*Math.sin(a)*k;o.mouth=Math.max(o.mouth,.35)}
+ if(s.sit&&s.sit.bar){const b=s.sit.bar,k=(s.sit.steer||0)*b[0];o.hl=['Pelvis',[b[0],.74+b[1],b[2]-k],1];o.hr=['Pelvis',[-b[0],.74+b[1],b[2]+k],1];o.spineX+=s.sit.lean;o.headX+=-s.sit.lean*.35;o.bounce+=-.36+(s.sit.b||0)}
+ else if(s.sit){const k=s.sit.steer||0;o.hl=['Chest',[.13,1.0+.10*k,.37],1];o.hr=['Chest',[-.13,1.0-.10*k,.37],1];o.bounce+=-.36+(s.sit.b||0)}
  let py=.74-.012+lerp(-.016+.012*c2,-.045-.034*c2,run)*w+o.bounce+br*.002-(s.land||0)*.17-(s.crouch||0)*.1;const lowG=s.ground&&!air?Math.min(s.ground[0],s.ground[1]):0;
  const px=lerp(.012*Math.sin(t*.55),.027*c1*(1-.5*run),w)+o.pelX,sway=1-w;py+=lowG*.9;
  const lean=(.05*w+.2*run)+(s.lean||0),bank=s.bank||0;const idz=.02*Math.sin(t*.55)*sway;

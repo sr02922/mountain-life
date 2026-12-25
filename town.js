@@ -2,7 +2,7 @@
 'use strict';
 // map pixels to game metres. The plan is drawn at about one third of true distance so it fits between the mountains.
 const MAPS=.42,mp=(x,y)=>[(x-749)*MAPS,y*MAPS-170];
-const FT=.3048,CHOWK={hussaini:{x:mp(950,524)[0],z:mp(950,524)[1],r:14.5,isl:4.4},yadgar:{x:mp(99,160)[0],z:mp(99,160)[1],r:17,isl:6.4}};
+const FT=.3048,CHOWK={hussaini:{x:mp(950,524)[0],z:mp(950,524)[1],r:14.5,isl:0},yadgar:{x:mp(99,160)[0],z:mp(99,160)[1],r:17,isl:6.4}};
 // hw half width of the tarmac, wk footpath width. px points are map pixels, m points are metres
 const STREETS=[
  {id:'nb',name:'New Bazaar',ur:'نیا بازار',hw:6,wk:2.5,px:[[0,135],[99,160],[330,228],[520,290],[640,338],[760,392],[860,455],[950,524],[1040,578],[1150,640],[1235,682],[1305,694],[1360,722],[1400,790],[1440,855],[1484,912]]},
@@ -27,6 +27,9 @@ const STREETS=[
  {id:'l1',name:'West Link',ur:'مغربی لنک',hw:3.4,wk:0,m:[[-311,-113],[-309,-60],[-301,-14],[-298,0],[-301,20],[-309,70],[-311,118]]},
  {id:'l2',name:'East Link',ur:'مشرقی لنک',hw:3.4,wk:0,m:[[309,213],[307,160],[302,60],[298,0]]},{id:'l3',name:'East Link',ur:'مشرقی لنک',hw:3.6,wk:0,m:[[262,-2],[280,0],[300,0]]},
  {id:'l4',name:'South Link',ur:'جنوبی لنک',hw:3.3,wk:0,m:[[78,262],[72,277],[50,287],[20,292],[0,293],[-70,292],[-140,289],[-170,281],[-179,266]]},{id:'l5',hw:3,wk:0,m:[[21.4,266],[16,281],[2,293]]},
+ // K2 Road carries New Bazaar on past Yadgar Chowk to the west valley and meets the mountain loop there
+ {id:'kr',name:'K2 Road',ur:'کے ٹو روڈ',hw:6,wk:2.5,out:1,m:[[-316,-113.8],[-332,-119],[-352,-129],[-378,-143],[-406,-154],[-440,-159.5],[-480,-160],[-520,-160],[-556,-160],[-584,-160]]},
+ {id:'k3',name:'K2 Road',ur:'کے ٹو روڈ',hw:4,wk:0,out:1,m:[[-549,-159],[-549,-138],[-549,-119]]},
  {id:'l6',name:'Fort Road',ur:'قلعہ روڈ',hw:3.6,wk:0,m:[[-267.5,-167],[-258,-172],[-230,-173],[-120,-172],[0,-171],[140,-172],[262,-171],[292,-160],[306,-134],[307,-107]]}];
 const TG=new Map(),TK=(i,j)=>(i+100)*1000+j+100,TC=12;
 function layStreets(){for(const R of STREETS){const p=R.m||R.px.map(q=>mp(q[0],q[1])),at=i=>p[clamp(i,0,p.length-1)],raw=[];
@@ -88,7 +91,7 @@ function drawStreets(B,r,col){const G=(x,z)=>townT(x,z),off=R=>R.wk?[-R.hw-.02,-
 const CIRC=[];
 function layCircuits(){const J=(R,px)=>sNear(R,...mp(...px)),seg=(id,a,b)=>{const R=street(id),s0=J(R,a),s1=J(R,b),n=Math.max(2,Math.ceil(Math.abs(s1-s0)/2)),o=[];for(let i=0;i<=n;i++){const q=along(R,lerp(s0,s1,i/n));o.push([q.x,q.z,R.hw>5?1.9:R.hw>4?1.75:1.45])}return o};
  const make=(C,rev)=>{let P=C.flat();if(rev)P=P.slice().reverse();const n0=P.length;P=P.filter((p,i)=>{const q=P[(i+n0-1)%n0];return Math.hypot(p[0]-q[0],p[1]-q[1])>.6});for(let it=0;it<10;it++){const c=P;P=c.map((p,i)=>{const a=c[(i+c.length-1)%c.length],b=c[(i+1)%c.length];return[(a[0]+p[0]*2+b[0])/4,(a[1]+p[1]*2+b[1])/4,(a[2]+p[2]*2+b[2])/4]})}
-  let Q=P.map((p,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return[p[0]+dz/l*p[2],p[1]-dx/l*p[2]]});for(let it=0;it<8;it++){for(const k in CHOWK){const c=CHOWK[k],q=c.isl+3.9;Q=Q.map(p=>{const dx=p[0]-c.x,dz=p[1]-c.z,d=Math.hypot(dx,dz);return d<q&&d>.01?[c.x+dx/d*q,c.z+dz/d*q]:p})}const c=Q;Q=c.map((p,i)=>{const a=c[(i+c.length-1)%c.length],b=c[(i+1)%c.length];return[(a[0]+p[0]*2+b[0])/4,(a[1]+p[1]*2+b[1])/4]})}
+  let Q=P.map((p,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return[p[0]+dz/l*p[2],p[1]-dx/l*p[2]]});for(let it=0;it<8;it++){for(const k in CHOWK){const c=CHOWK[k],q=c.isl+3.9;if(!c.isl)continue;Q=Q.map(p=>{const dx=p[0]-c.x,dz=p[1]-c.z,d=Math.hypot(dx,dz);return d<q&&d>.01?[c.x+dx/d*q,c.z+dz/d*q]:p})}const c=Q;Q=c.map((p,i)=>{const a=c[(i+c.length-1)%c.length],b=c[(i+1)%c.length];return[(a[0]+p[0]*2+b[0])/4,(a[1]+p[1]*2+b[1])/4]})}
   const L=[0];for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];L.push(L[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}CIRC.push({P:Q,L,len:L[Q.length]})};
  const A=[seg('nb',[322,226],[950,524]),seg('hs',[935,550],[884,850]),seg('ob',[886,850],[322,226])],B2=[seg('nb',[796,412],[1132,632]),seg('ml',[1132,632],[796,412])],C=[seg('nb',[99,160],[322,226]),seg('ob',[322,226],[270,588]),seg('x3',[270,588],[92,170])];for(const c of[A,B2,C]){make(c,false);make(c,true)}}
 function onCirc(C,s){s=((s%C.len)+C.len)%C.len;let a=0,b=C.P.length;while(b-a>1){const m=(a+b)>>1;C.L[m]<=s?a=m:b=m}const n=C.P.length,p=C.P[a],q=C.P[(a+1)%n],t=(s-C.L[a])/((C.L[a+1]-C.L[a])||1);return[lerp(p[0],q[0],t),lerp(p[1],q[1],t)]}

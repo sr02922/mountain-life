@@ -36,7 +36,7 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:7
 <main id="intro">
 <div id="ur" lang="ur" dir="rtl">حسینی چوک</div>
 <h1>Skardu Bazaar</h1>
-<p>Walk the bazaar around Hussaini Chowk, dress up, then take a 4x4 up the rough mountain roads to Satpara Lake.</p>
+<p>Work your farm, sell the harvest for rupees and buy the car of your dreams at K2-Showroom. Or just drive up to Satpara Lake and swim.</p>
 <button id="go" disabled>Building the town</button>
 <div id="load"><div><i id="bar1"></i></div><span id="state" role="status">Starting</span></div>
 </main>
@@ -46,6 +46,19 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:7
 #bar{position:fixed;right:16px;top:14px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 #bar button,#help,#prompt{background:rgba(20,32,42,.78);border-radius:4px;padding:8px 14px}
 #bar button:hover{background:var(--deep)}
+#purse{position:fixed;left:20px;top:14px;display:flex;align-items:center;gap:12px;background:rgba(20,32,42,.82);border-radius:4px;padding:6px 14px}#cash{font-size:24px;color:var(--sun);font-variant-numeric:tabular-nums}#purse i{display:block;width:56px;height:6px;border-radius:3px;background:rgba(255,248,234,.22);overflow:hidden}#xp{display:block;height:100%;width:0;background:#7ed957}
+#goal{position:fixed;left:20px;top:66px;max-width:360px;font-size:16px;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.8)}#goalD{color:var(--sun)}
+#toast{position:fixed;left:50%;top:17%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:4}#toast div{background:rgba(20,32,42,.86);border-radius:4px;padding:5px 16px;font-size:18px;white-space:nowrap;animation:to 3.6s both}#toast .in{color:#a8ec86}#toast .out{color:#ffb3a3}#toast .big{background:var(--red);font-size:21px;font-weight:700}@keyframes to{0%{opacity:0;transform:translateY(10px)}8%,80%{opacity:1;transform:none}100%{opacity:0}}
+#info{position:fixed;left:50%;bottom:46px;transform:translateX(-50%);font-size:16px;text-shadow:0 1px 6px #000}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:min(86vh,720px);display:flex;flex-direction:column;background:#1d3a40;border-radius:6px;z-index:5;box-shadow:0 18px 60px rgba(0,0,0,.5)}#panel header{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 20px}#panel h2{margin:0;flex:1;font-size:26px;line-height:1.15}#pMoney{color:var(--sun);font-weight:700;font-size:18px;white-space:nowrap}
+#pBody{overflow-y:auto;padding:0 20px 20px;touch-action:pan-y}#pBody p{margin:0 0 12px}#pBody h3{margin:18px 0 8px;font-size:17px;font-weight:700;color:#a9cfc9}#panel button{background:#2b5057;border-radius:4px;padding:8px 16px}#panel button:hover:not(:disabled){background:#376770}#panel button:disabled{opacity:.5;cursor:default}#panel .main{display:block;width:100%;margin:8px 0;background:var(--red);font-weight:700;font-size:18px;min-height:50px}#panel .main:hover:not(:disabled){background:#e04a3c}
+#pBody table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#pBody td{padding:5px 8px 5px 0}#pBody td:last-child{text-align:right;padding-right:0}.dim{color:#a9cfc9}#pBody .dim td{opacity:.55}.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 0}.row span{display:block;font-size:15px;color:#a9cfc9;line-height:1.3}.row button{white-space:nowrap}.talk{font-size:20px;line-height:1.45;min-height:3em}
+.seeds{flex-direction:column}.seeds button{text-align:left}.seeds span{display:block;font-size:14px;opacity:.85}#panel button[aria-pressed=true]{background:var(--sun);color:#2a1606}.price{font-size:34px;font-weight:700;color:var(--sun);line-height:1.1;margin-bottom:10px}.stat{display:flex;align-items:center;gap:12px;margin:5px 0}.stat span{width:104px;font-size:15px}.stat i{flex:1;height:9px;border-radius:5px;background:rgba(0,0,0,.3);overflow:hidden}.stat b{display:block;height:100%;background:var(--sun)}
+.cols{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 6px}#panel .cols button{width:44px;height:44px;padding:0;border:7px solid #1d3a40;border-radius:50%}#panel .cols button[aria-pressed=true]{outline:3px solid var(--sun);outline-offset:-6px}#big{width:100%;border-radius:4px;display:block;margin-bottom:8px;cursor:crosshair}#panel details{margin-top:8px;color:#a9cfc9}#panel summary{min-height:32px;cursor:pointer}
+#menu{display:none}.touch #menu{display:block;position:fixed;right:14px;top:14px;background:rgba(20,32,42,.82);border-radius:4px;padding:8px 16px;z-index:3}.touch #bar{display:none!important}.touch #bar.open{display:flex!important;flex-direction:column;left:auto!important;right:14px!important;top:64px;z-index:3;gap:6px}.touch #bar.open button{padding:6px 14px!important;font-size:15px!important;min-height:40px}
+.touch #purse{left:132px;top:14px;padding:4px 10px;gap:9px}.touch #cash{font-size:19px}.touch #purse i{display:none}.touch #goal{left:132px;right:14px;top:62px;max-width:420px;font-size:15px}.touch #toast{top:24%}.touch #info{bottom:176px}.touch #speed{left:24px!important;top:122px!important}.touch #place{top:170px!important;bottom:auto!important;right:20px!important}.touch #help{top:176px}#help{top:118px!important}.touch #bSeed{width:72px;height:72px;font-size:15px}.drive #bSeed{display:none!important}
+#bar.open~#goal{visibility:hidden}@media(max-height:480px){.touch #help{left:236px!important;top:92px!important;max-width:420px!important}#panel{max-height:96vh}#panel header{padding:6px 10px 6px 16px}.touch #btns{display:flex;gap:10px;align-items:flex-end}.touch #bar.open{flex-flow:row wrap;max-width:62vw}}
+.panelled #pad,.panelled #btns,.panelled #pedals,.panelled #steer,.panelled #prompt,.panelled #toast,.panelled #info{visibility:hidden}.dressing #purse,.dressing #goal,.dressing #menu,.dressing #info{display:none!important}
 #place{position:fixed;right:28px;bottom:26px;text-align:right;opacity:0;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 #place.on{animation:pl 5s both}@keyframes pl{0%{opacity:0;transform:translateY(8px)}10%,75%{opacity:1;transform:none}100%{opacity:0}}
 #zone{font-size:clamp(28px,4vw,42px);font-weight:700;line-height:1.1}#zoneU{font:700 26px/2.1 "Noto Nastaliq Urdu",serif;color:var(--sun)}
@@ -59,18 +72,28 @@ kbd{font:inherit;font-weight:700;background:var(--ink);color:var(--deep);border-
 #nub{position:absolute;inset:34px;border-radius:50%;background:rgba(255,248,234,.85)}
 #btns{position:fixed;right:20px;bottom:30px}#btns button{display:block;width:84px;height:84px;border-radius:50%;background:rgba(20,32,42,.7);margin-top:12px;font-size:17px}#bUse{background:var(--red)!important}
 .touch #map{left:16px;top:14px;bottom:auto;width:104px;height:104px}.touch #speed{left:132px;top:18px;bottom:auto}.touch #help{top:130px;left:16px}.touch #place{bottom:auto;top:236px}.touch #prompt{display:none}
+#pedals,#steer{display:none;touch-action:none}#pad,#btns,#steer,#pedals{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.touch.drive #pad,.touch.drive #bJump{display:none}.touch.drive #btns{bottom:138px}.touch.drive #btns button{width:72px;height:72px;font-size:15px;margin:0}
+.touch.drive #steer{display:block;position:fixed;left:14px;bottom:28px;width:172px;height:92px;border-radius:46px;background:rgba(20,32,42,.6);border:3px solid rgba(255,248,234,.5)}
+#steer span{position:absolute;top:0;bottom:0;width:50%;display:flex;align-items:center;font-size:34px;line-height:1;opacity:.75;pointer-events:none}#sL{left:14px}#sR{right:14px;justify-content:flex-end}#steer .on{opacity:1;color:var(--sun)}
+#sKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,248,234,.85);pointer-events:none}
+.touch.drive #pedals{display:block}#pedals button{position:fixed;touch-action:none;border:3px solid rgba(255,248,234,.4);background:rgba(20,32,42,.75);padding:0}#pedals .on{background:var(--sun);color:var(--deep)}
+#bGas{right:14px;bottom:28px;width:88px;height:96px;border-radius:20px;font-size:19px;font-weight:700}#bRev{right:110px;bottom:28px;width:76px;height:76px;border-radius:20px;font-size:14px;line-height:1.2}#bHand{right:110px;bottom:114px;width:76px;height:48px;border-radius:16px;font-size:13px;line-height:1.1}
+@media(max-width:370px){.touch.drive #steer{width:146px;left:8px}#bGas{right:8px;width:80px}#bRev,#bHand{right:94px;width:70px}}
 @media(max-width:600px){.touch #speed{left:24px;top:122px}#bar{left:140px;gap:6px}#bar button{padding:6px 10px;font-size:14px}}
-@media(max-height:480px){.touch #place{top:auto;bottom:24px;right:130px}}
+@media(max-height:480px){.touch #bar{left:130px;gap:6px}.touch #bar button{padding:4px 9px;font-size:13px}.touch #speed{left:24px;top:122px}.touch #place{top:auto;bottom:24px;right:130px}.touch.drive #place{top:72px;bottom:auto;right:20px}}
 @media(max-width:600px){body:not(.touch) #bar{left:16px}body:not(.touch) #help{top:120px}}
 </style>
 <div id="hud">
 <canvas id="map" width="336" height="336" aria-hidden="true"></canvas>
 <button id="flip" type="button" hidden><kbd class="d">R</kbd>Back on the road</button><div id="speed" hidden><span id="speedN">0</span> km/h</div>
-<div id="bar"><button id="home">Back to road</button><button id="outfit">Outfit</button><button id="emo">Emotes</button><button id="time">Golden hour</button><button id="quality">High graphics</button><button id="sound">Sound on</button></div>
-<div id="help"><span class="d"><kbd>W A S D</kbd> move</span><span class="d"><kbd>Shift</kbd> run <kbd>Space</kbd> jump</span><span class="d"><kbd>Mouse</kbd> click, then look around</span><span class="d"><kbd>E</kbd> drive a parked vehicle</span><span class="d"><kbd>R</kbd> stuck? back to the road</span><span class="d">Driving: <kbd>Space</kbd> handbrake</span><span class="d"><kbd>O</kbd> change outfit <kbd>1</kbd>–<kbd>5</kbd> emotes</span><span class="d"><kbd>T</kbd> time of day <kbd>H</kbd> this help</span><span class="t">Left pad walks. Push it past the rim to run. Drag anywhere else to look around. Tap Outfit to dress up, or Back to road if you get stuck.</span></div>
+<button id="menu" class="t" type="button">Menu</button>
+<div id="bar"><button id="mapB">Map</button><button id="bagB">Bag and garage</button><button id="home">Back to road</button><button id="outfit">Outfit</button><button id="emo">Emotes</button><button id="time">Golden hour</button><button id="quality">High graphics</button><button id="sound">Sound on</button></div>
+<div id="purse"><b id="cash">Rs 0</b><span id="lvl">Level 1</span><i><b id="xp"></b></i></div><div id="goal"><span id="goalT"></span> <b id="goalD"></b></div><div id="toast" role="status"></div><div id="info" hidden></div>
+<div id="help"><span class="d"><kbd>W A S D</kbd> move</span><span class="d"><kbd>Shift</kbd> run <kbd>Space</kbd> jump</span><span class="d"><kbd>Mouse</kbd> click, then look around</span><span class="d"><kbd>E</kbd> talk, drive, buy. Hold it to work your beds</span><span class="d"><kbd>M</kbd> map <kbd>B</kbd> bag and garage <kbd>Q</kbd> seeds</span><span class="d"><kbd>R</kbd> stuck? back to the road</span><span class="d">Driving: <kbd>Space</kbd> handbrake</span><span class="d"><kbd>O</kbd> change outfit <kbd>1</kbd>–<kbd>5</kbd> emotes</span><span class="d"><kbd>T</kbd> time of day <kbd>H</kbd> this help</span><span class="t">Left pad walks. Push it past the rim to run. Drag anywhere else to look around. In a vehicle, slide the bar on the left to steer and hold Gas on the right. Hold the red button to work your farm beds. Map, garage, outfits and Back to road are in the Menu.</span></div>
 <div id="prompt" hidden><kbd>E</kbd> <span id="promptT"></span></div>
 <div id="place"><div id="zoneU" lang="ur" dir="rtl"></div><div id="zone"></div></div>
-<div class="t"><div id="pad"><div id="nub"></div></div><div id="btns"><button id="bUse" hidden>Drive</button><button id="bJump">Jump</button></div></div>
+<div class="t"><div id="pad"><div id="nub"></div></div><div id="steer"><span id="sL">◀</span><span id="sR">▶</span><div id="sKnob"></div></div><div id="pedals"><button id="bGas" type="button">Gas</button><button id="bRev" type="button">Brake<br>Reverse</button><button id="bHand" type="button">Handbrake</button></div><div id="btns"><button id="bSeed" hidden>Seeds</button><button id="bUse" hidden>Drive</button><button id="bJump">Jump</button></div></div>
 </div>
 <style>
 #emotes{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
@@ -91,6 +114,7 @@ kbd{font:inherit;font-weight:700;background:var(--ink);color:var(--deep);border-
 .touch.play #bUse[hidden]{display:none!important}
 </style>
 <div id="emotes" hidden></div>
+<section id="panel" role="dialog" aria-labelledby="pTitle" hidden><header><h2 id="pTitle"></h2><span id="pMoney"></span><button id="pClose" type="button">Close</button></header><div id="pBody"></div></section>
 <aside id="ward" aria-label="Wardrobe" hidden><header><h2>Wardrobe</h2><span class="t" style="font-size:15px">Drag to turn</span></header><div id="wBody"></div><footer><button id="wRand" type="button">Surprise me</button><button id="wDone" type="button">Wear it</button></footer></aside>
 <script src="engine.js"></script>
 <script src="town.js"></script>
@@ -98,11 +122,16 @@ kbd{font:inherit;font-weight:700;background:var(--ink);color:var(--deep);border-
 <script src="world.js"></script>
 <script src="mountains.js"></script>
 <script src="houses.js"></script>
+<script src="fields.js"></script>
 <script src="actors.js"></script>
+<script src="people.js"></script>
 <script src="cars.js"></script>
+<script src="newcars.js"></script>
+<script src="bikes.js"></script>
 <script src="vehicles.js"></script>
 <script src="sound.js"></script>
 <script src="hero.js"></script>
+<script src="play.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

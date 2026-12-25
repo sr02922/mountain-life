@@ -93,7 +93,7 @@ function buildHouses(B,R,col,plat,only){
  // one house to a plot, front gate towards the street, wherever a plot fits beside a side street
  const order=[];let k=0;while(order.length<500)order.push(...PLAN.slice().sort(()=>R()-.5));
  const homes=world.homes=[];const put=(x,z,a)=>{const p=plot(x,z,a,17.3,-6.9,6.7);if(!plotFree(p,.35))return false;PLOTS.push(p);const[d,q]=order[k++];P=HP_[q];homes.push([x,z,a,d]);B.at(x,townT(x,z)+.1,z,a,()=>{base();B.mat(T.STONE,[.80,.74,.67],2,.05);B.box(-8.3,-.7,-5.4,8.3,.02,6.2,'nsewt');D[d]()});return true};
- const LIM=175;for(const R0 of STREETS.filter(s=>s.id!=='nb'))for(const sd of[-1,1]){const w=R0.hw+R0.wk;for(let s=9;s<R0.len-7&&homes.length<LIM;){if(R()<(R0.id[0]==='l'?.5:.06)){s+=9;continue}let ok=false;for(const bk of[7.3,8.6]){const q=along(R0,s,sd*(w+bk));if(put(q.x,q.z,Math.atan2(-sd*Math.cos(q.dir),sd*Math.sin(q.dir)))){ok=true;break}}s+=ok?17.6+r(0,2.5):2.5}}
+ const LIM=175;for(const R0 of STREETS.filter(s=>s.id!=='nb'&&!s.out))for(const sd of[-1,1]){const w=R0.hw+R0.wk;for(let s=9;s<R0.len-7&&homes.length<LIM;){if(R()<(R0.id[0]==='l'?.5:.06)){s+=9;continue}let ok=false;for(const bk of[7.3,8.6]){const q=along(R0,s,sd*(w+bk));if(put(q.x,q.z,Math.atan2(-sd*Math.cos(q.dir),sd*Math.sin(q.dir)))){ok=true;break}}s+=ok?17.6+r(0,2.5):2.5}}
  // a second row behind, facing the nearest street
  for(let i=0;i<2600&&homes.length<LIM+22;i++){const x=r(-290,290),z=r(-150,270),q=streetAt(x,z);if(!q.S||q.e>30)continue;const a=Math.atan2(q.S[0]+q.S[2]/2-x,q.S[1]+q.S[3]/2-z);put(x,z,Math.atan2(-Math.cos(Math.atan2(q.S[2],q.S[3])),Math.sin(Math.atan2(q.S[2],q.S[3])))+(Math.cos(a-Math.atan2(-q.S[3],q.S[2]))<0?Math.PI:0))}
  return homes}

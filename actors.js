@@ -62,7 +62,7 @@ const hex=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2);
 const tints=(k,sh,v,sk,cap,hair)=>new Float32Array([1,1,1,...hex(k),...hex(sh),...hex(v),...hex(sk),...hex(cap),...hex(hair),1,1,1]);
 
 // ---------- vehicles: length along +z (front), slot 1 = paint ----------
-function buildVehicle(kind){if(kind==='lux'||kind==='track')return buildFineCar(kind);const B=new Builder(1e6);B.fixed='car';const P=(c=[1,1,1])=>B.mat(T.PLAIN,c,1,.86,0,1);let wh=[];
+function buildVehicle(kind){if(kind==='lux'||kind==='track'||FINE[kind])return buildFineCar(kind);if(BIKES[kind])return buildMoto(kind);const B=new Builder(1e6);B.fixed='car';const P=(c=[1,1,1])=>B.mat(T.PLAIN,c,1,.86,0,1);let wh=[];
  // stations: z, half width, sill y, belt y, roof half width, roof y ; g = side glass until next, w = top panel is glass
  const body=(S)=>{const sec=s=>{const[z,w,a,b,rw,r]=s;return[[w*.86,a,z],[w*.98,a+.07,z],[w,(a+b)/2,z],[w*.985,b-.05,z],[w*.95,b,z],[lerp(w*.95,rw,.92),lerp(b,r,.88),z],[rw*.9,r-.015,z],[rw*.55,r,z]]};
   const W=S.map(sec);for(let i=0;i<S.length-1;i++){const a=W[i],b=W[i+1],s=S[i];for(let k=0;k<7;k++){const gl=k===4&&s[6],top=k>4&&s[7];for(const m of[1,-1]){const q=[a[k],b[k],b[k+1],a[k+1]].map(p=>[p[0]*m,p[1],p[2]]);
